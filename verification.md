@@ -4,3 +4,6 @@
 63 latihan dan 254 langkah sintetis. Uji Chrome terisolasi mencakup migrasi 9 latihan lama, kenaikan dari 90 ke 100 XP, pemulihan langkah keliru, sesi adaptif, penghargaan 3 bintang, pengulangan tanpa tambahan XP, dan penyimpanan setelah reload. Belum ada validasi tulisan siswa atau webcam fisik. Urutan goresan merupakan panduan visual berdasarkan font.
 # Fase 4 — Desa Aksara
 Peta ortografis Three.js, 5 pos, tantangan harian berdasarkan waktu lokal dan pendhapa. Uji simulasi Chrome termasuk tombol WASD, aktivasi suara, dialog, 17 tahap aksara dan 1 kalimat dari pola referensi, 7 lencana dan penyimpanan ulang. Latar dan efek menggunakan sintesis Web Audio. Dialog cadangan dibuat dengan eSpeak NG, suara Indonesia untuk pendekatan fonetik Jawa. Belum diuji oleh guru atau pemain dengan kamera fisik.
+
+## Fase 5 — Kampanye
+Uji Chrome terisolasi pada hasil build Pages mencakup pilihan Raras, lima dialog termasuk jalur koreksi, audio sintetis, Buku Pepak (63 entri), pergantian kamera dan waktu, pergerakan dengan keyboard, pembukaan misi, model tangan dengan kamera simulasi, serta pemulihan progres setelah muat ulang pada lebar 390 piksel. Pengujian dengan pola sintetis melengkapi tujuh lencana dan membuka epilog. Pengujian ini tidak mengukur ketepatan gerakan tangan manusia atau pelafalan penutur.

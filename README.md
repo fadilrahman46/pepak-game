@@ -1,8 +1,16 @@
 # PEPAK — Panggung Desa
 
-Game edukasi bahasa Jawa untuk browser. Bab III Fase 4 mengajak pemain menjelajahi Desa Aksara, menyelesaikan lima misi, dan menulis kalimat di Pendhapa.
+Game edukasi bahasa Jawa untuk browser. Fase 5 menghubungkan Bab I (Titip Undhangan) dan Bab III (Desa Aksara). Pilih Jati atau Raras, undang warga, dan siapkan papan pentas.
 
-![Tampilan Desa Aksara](design/desa.jpg)
+## Kampanye
+
+- **Mulai cerita** membuka lima situasi undha-usuk basa. Saat jawaban kurang sesuai, tanya tokoh untuk memperoleh petunjuk. **Ke desa** melewati pembukaan.
+- Gerakkan avatar dengan WASD atau tombol panah. Seret untuk memutar kamera, gunakan roda mouse atau tombol + dan − untuk zoom. Peta menampilkan semua pos. Pada layar sentuh, ketuk nama pos untuk berjalan otomatis.
+- Klik nama avatar untuk mengganti tokoh. Tombol waktu mengubah suasana pagi, senja, atau malam. Mode cerita juga mengubah waktu seiring progres.
+- **Buku Pepak** memuat tas, contoh dialog, dan indeks 63 latihan aksara. Selesaikan lima dialog dan papan Pendhapa untuk membuka epilog **Pentas**.
+- Dialog menggunakan sintesis suara Jawa jika tersedia. Audio cadangan memakai pendekatan fonetik Indonesia dengan eSpeak NG. Contoh bahasa dan urutan goresan masih membutuhkan telaah guru.
+
+![Pembukaan kampanye](design/cerita.jpg)
 
 ## Menjalankan game
 

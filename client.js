@@ -364,7 +364,7 @@ function celebrate(){
  for(let i=0;i<22;i++){let s=document.createElement('i');s.className='spark';s.textContent=i%2?'✦':'◆';parent.append(s);let t=i*2.4
  s.animate([{transform:'translate(0,0) scale(.4)'},{transform:'translate('+Math.round(180*Math.sin(t))+'px,'+Math.round(160*Math.cos(t))+'px) rotate(180deg)',opacity:0}],{duration:970,easing:'ease-out'}).onfinish=()=>s.remove()}
 }
-function townHud(){
+function townHud(){storyHUD();
  visits.forEach((v,i)=>{let b=el('spot'+i);b.textContent=(won(i)?'✓ ':i===5&&!unlocked()?'◇ ':i===5?'★ ':i+1+' · ')+v.name;b.classList.toggle('won',won(i))})
  el('badgeBook').textContent='✦ Lencana '+(journey.badges.length+Number(journey.days>0))+'/7'
  el('today').textContent=won(6)?'✓ Harian':'☀ Harian'
@@ -389,6 +389,7 @@ function speakTo(i){
  popup('<small>'+v.name.toUpperCase()+'　 /　'+(locked?'TERKUNCI':won(i)?'TUNTAS':'MISI')+'</small><h2>'+(v.who||'Latihan hari ini')+'</h2>'+(i<6&&!locked?'<p class="quote">“'+v.line+'”</p><button id="listen">▷ Dengar suara sintetis</button>':'')+'<p>'+body+'</p>'+(!locked?'<p class="route">'+v.goals.map((k,j)=>(j<saved?'✓ ':'')+(k<0?'Kalimat':items[k].name)).join('　·　')+'</p><button class="main" id="beginQuest">'+(saved?'Lanjutkan':won(i)?'Main lagi':'Mulai misi')+' →</button>':'<button class="main" id="backTown">Kembali ke desa</button>'))
  if(locked){on('backTown',()=>dlg.close());return}
  if(i<6)on('listen',()=>voice(i))
+ if(i===1){let b=document.createElement('button');b.textContent='Titip undangan · Bab I';b.onclick=()=>{quiet();openStory()};el('content').append(b)}
  on('beginQuest',()=>{quiet();dlg.close();showTown(false);mission=i;stepIndex=saved;localDay=dateKey();if(i===6)journey.day=localDay;beginPart()})
 }
 function beginPart(){
@@ -420,7 +421,94 @@ function finishPart(){
 dlg.addEventListener('close',quiet)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet();else townHud()})
 for(let i=0;i<6;i++)on('spot'+i,()=>speakTo(i))
+// Phase 5 · Titip Undhangan
+const storyKey='pepak-cerita-05'
+const scenes=[
+ ['Nara','Kamu mengajak teman dekat berlatih bersama.','Ayo, latihan bareng!','Kula badhé latihan piyambak.','Ngoko akrab cocok di sini. Bareng berarti bersama.','Kamu baru mengatakan ingin berlatih sendiri. Ajak Nara ikut.','Kanca'],
+ ['Bu Ratri','Sampaikan kepada gurumu bahwa kamu ingin mengundang beliau.','Bu, kula badhé ngaturi rawuh.','Hé, kowé teka, ya!','Ngaturi rawuh berarti mengundang dengan hormat.','Kowé biasa dipakai dengan teman akrab. Coba sapaan yang lebih santun.','Tamu'],
+ ['Bu Ratri','Bu Ratri bertanya apakah kamu sudah makan. Kamu menjawab tentang dirimu sendiri.','Kula sampun nedha.','Kula sampun dhahar.','Nedha untuk diri sendiri. Dhahar digunakan untuk orang yang dihormati.','Perhatikan siapa yang makan. Hindari meninggikan diri sendiri.','Bekal'],
+ ['Mbak Sekar','Laporkan kepada pelatih bahwa Bu Ratri sudah datang.','Bu Ratri sampun rawuh.','Bu Ratri wis teka.','Rawuh menghormati orang yang datang. Sampun berarti sudah.','Teka dan wis adalah bentuk ngoko. Di sini kamu berbicara kepada pelatih.','Rawuh'],
+ ['Nara','Pentas pindah ke pendhapa. Kabari teman dekat dan ajak berangkat sekarang.','Ayo menyang pendhapa saiki!','Sesuk waé menyang pendhapa.','Saiki berarti sekarang. Undangan sudah sampai tepat waktu!','Sesuk berarti besok. Pentas berlangsung hari ini.','Pentas']
+]
+let tale={avatar:'Jati',chapter:0,seen:false,clock:0,answers:[]}
+try{Object.assign(tale,JSON.parse(localStorage.getItem(storyKey))||{})}catch{}
+function remember(){try{localStorage.setItem(storyKey,JSON.stringify(tale))}catch{}}
+function storyHUD(){
+ el('heroName').textContent=tale.avatar==='Raras'?'Raras':'Jati'
+ el('timeOfDay').textContent=['☀ Pagi','◒ Senja','☾ Malam'][tale.clock]
+ el('storyBtn').textContent=tale.chapter===5?'✓ Undangan':'Bab I · '+tale.chapter+'/5'
+ el('chapterLine').textContent=tale.chapter<5?'Titip Undhangan  ·  '+scenes[tale.chapter][0]+' menantimu.':won(5)?'Pentas Desa  ·  Tamu sudah tiba!':'Undangan terkirim  ·  Siapkan papan pentas di Bab III.'
+ el('ending').hidden=!(tale.chapter===5&&won(5))
+}
+function timeChange(k){tale.clock=k;storyHUD();remember()}
+function prologue(){
+ world?.reset();el('opening').hidden=false;el('town').classList.add('introFilm')
+ el('jati').setAttribute('aria-pressed',String(tale.avatar!=='Raras'));el('raras').setAttribute('aria-pressed',String(tale.avatar==='Raras'))
+}
+function avatarPick(v){tale.avatar=v;remember();storyHUD();prologue()}
+function leaveFilm(){
+ tale.seen=true;remember();el('opening').hidden=true;el('town').classList.remove('introFilm');storyHUD()
+}
+function sayJawa(i){
+ quiet();let v=window.speechSynthesis?.getVoices().find(a=>a.localService&&/^(jv|jw)(-|$)/i.test(a.lang))
+ if(!v){voice(8+i);return}
+ const u=new SpeechSynthesisUtterance(scenes[i][2]);u.voice=v;u.lang=v.lang;speechSynthesis.speak(u)
+}
+function openStory(n=tale.chapter){
+ if(n>=5){popup('<small>BAB I · TUNTAS</small><h2>Undangan terkirim</h2><p>Nara, Bu Ratri dan Mbak Sekar siap datang. Lengkapi papan aksara di Pendhapa agar pentas bisa dimulai.</p><button id="again">Ulangi dialog</button> <button class="main" id="back">Kembali ke desa</button>');on('again',()=>openStory(0));on('back',()=>dlg.close());return}
+ const [who,context,right,wrong,why,tip,title]=scenes[n]
+ const flip=Math.random()<.5
+ let response=0
+ popup('<small>BAB I　 /　 UNDHA-USUK BASA　 ·　'+(n+1)+'/5</small><h2>'+title+'</h2><div class="listener"><span id="mood">◕‿◕</span> '+who+'</div><p>'+context+'</p><div id="answers"></div><p id="reply" role="status"></p><div id="navReply"></div>')
+ for(let text of flip?[wrong,right]:[right,wrong]){
+ let btn=document.createElement('button');btn.className='answer';btn.textContent=text;el('answers').append(btn)
+ btn.onclick=()=>{
+ if(text!==right){
+  response++;btn.disabled=true;el('mood').textContent='•̀ᴗ•́';el('reply').textContent=tip
+  let extra=document.createElement('button');extra.textContent='Tanya '+who
+  extra.onclick=()=>{el('reply').textContent=['“Aku juga ingin ikut. Bagaimana kalau kita pergi bersama?”','“Coba buka dengan sapaan Bu, lalu sampaikan maksud undanganmu.”','“Coba bandingkan aku mangan, kula nedha, dan Ibu dhahar.”','“Pilih kata yang menunjukkan penghormatan kepada Bu Ratri.”','“Kalau besok, kita akan terlambat. Kapan harus pergi?”'][n];extra.remove()}
+  el('navReply').replaceChildren(extra);return
+ }
+ for(let b of el('answers').children)b.disabled=true
+ btn.classList.add('yes');el('mood').textContent='◠‿◠';el('reply').textContent=why
+ if(tale.chapter===n){tale.chapter++;tale.answers[n]=response?'dibantu':'mandiri';if(n===2)timeChange(1);if(n===4)timeChange(2);remember();storyHUD()}
+ el('navReply').innerHTML='<button id="speakLine">▷ Suara sintetis</button><button class="main" id="continueStory">'+(n===4?'Kirim undangan':'Berikutnya →')+'</button>'
+ on('speakLine',()=>sayJawa(n));on('continueStory',()=>{quiet();openStory(n+1);if(n===4)celebrate()})
+ }
+ }
+}
+function journal(tab=0){
+ popup('<small>CATATAN PERJALANAN</small><h2>Buku Pepak</h2><div class="folio"><button id="bag">Tas</button><button id="words">Basa</button><button id="letters">Aksara</button></div><div id="pages"></div>')
+ let page=el('pages')
+ function show(n){
+  document.querySelectorAll('.folio button').forEach((b,j)=>b.classList.toggle('main',n===j))
+  page.replaceChildren()
+  if(n===0){
+   page.innerHTML='<p>Barang diperoleh dari dialog dan misi desa.</p>'+['Undangan Nara','Surat Bu Ratri','Bekal','Daftar tamu','Undangan pentas'].map((v,i)=>'<div class="stat">'+v+'<b>'+(tale.chapter>i?'✓':'—')+'</b></div>').join('')+visits.map((v,i)=>'<div class="stat">'+v.badge+'<b>'+(won(i)?'✓':'—')+'</b></div>').join('')
+  }else if(n===1){
+   scenes.forEach(([who,,text,,why],i)=>{let b=document.createElement('button');b.className='answer';b.textContent='▷ '+text;b.onclick=()=>sayJawa(i);page.append(b);let p=document.createElement('p');p.textContent=who+' · '+why;page.append(p)})
+  }else{
+   let filter=document.createElement('input');filter.placeholder='Cari aksara atau nama';filter.type='search'
+   let grid=document.createElement('div');grid.className='glyphList';page.append(filter,grid)
+   function refresh(){
+    grid.replaceChildren()
+    items.forEach((v,i)=>{if(!(groups[v.group]+' '+v.name+' '+v.glyph).toLowerCase().includes(filter.value.toLowerCase()))return
+    let b=document.createElement('button');b.innerHTML='<span>'+v.glyph+'</span>'+v.name+'<br>'+groups[v.group];b.onclick=()=>{dlg.close();freePlay();choose(i)};grid.append(b)})
+   }
+   filter.oninput=refresh;refresh()
+  }
+ }
+ ;['bag','words','letters'].forEach((id,n)=>on(id,()=>show(n)));show(tab)
+}
+on('book',()=>journal());on('heroName',prologue);on('jati',()=>avatarPick('Jati'));on('raras',()=>avatarPick('Raras'))
+on('timeOfDay',()=>timeChange((tale.clock+1)%3))
+on('storyBtn',()=>openStory())
+on('skipFilm',leaveFilm);on('startFilm',()=>{leaveFilm();openStory()})
+on('ending',()=>{timeChange(2);popup('<small>EPILOG · PANGGUNG DESA</small><h2>Lampu pendhapa menyala</h2><p>Bu Ratri menerima suratmu. Nara menyalakan lampu di atas papan, lalu membaca bersama Mbak Sekar.</p><div class="word">ꦤꦫꦩꦕ꧉</div><p>“Matur nuwun!” Seluruh tamu bertepuk tangan.</p><button class="main" id="curtain">Tutup pentas</button>');on('curtain',()=>dlg.close());celebrate()})
+
+
 function initTown(){
+ storyHUD();if(!tale.seen)prologue()
  showTown(true)
  import('./vendor/three.module.min.js').then(T=>{world=buildVillage(T);el('village').classList.add('built')}).catch(()=>{el('objective').textContent='Pilih pos melalui daftar. Tampilan 3D tidak tersedia.'})
 }
@@ -513,36 +601,171 @@ for(let [i,[x,z]] of spots.entries()){
  }
 }
 for(let i=0;i<90;i++){let x=rnd()*30-15,z=7+rnd()*1.3;if(Math.abs(x%10)<1.6)continue;ball(i%4?0x579142:0xffda69,x,.22,z,.32,.33,.28)}
+// Terraced hills, bamboo fences, banners and hanging lights.
+for(let i=0;i<30;i++){
+ let a=i*.2094,x=32*Math.sin(a),z=32*Math.cos(a)
+ cone(i%2?0x478371:0x659484,x,1.3,z,8,8+rnd()*12,8)
+ if(i%2)tree(x*.67,z*.67,1.2+rnd())
+}
+for(let i=0;i<76;i++){
+ let x=-11.5+i*.30
+ for(let z of [3.5,-3.25]){
+  if(i%4===0)box(wood,x,.46,z,.09,.94,.09)
+  box(0xc58848,x,.49,z,.31,.075,.09)
+ }
+}
+for(let [i,[x,z]] of spots.entries()){
+ for(let d of [-1,1]){
+  box(wood,x+d*2.22,1.82,z-1.12,.065,3.5,.065)
+  box(i%2?0xffb742:0xce4532,x+d*2.22,2.88,z-1.1,.45,1.03,.057)
+  box(cream,x+d*2.22,2.87,z-1.06,.22,.22,.04).rotation.z=.785
+  for(let n=0;n<5;n++)box(wood,x+d*(1.1+n*.2),1.13,z-2.8,.06,1.2,.075)
+ }
+ for(let j=-4;j<=4;j++){
+  let y=2.27+j*j*.028
+  ball(j%2?0xffdd79:0xffad2d,x+j*.46,y,z-1.06,.117,.149,.125)
+  box(wood,x+j*.46,y+.18,z-1.06,.49,.025,.028).rotation.z=j*.116
+ }
+ for(let j=0;j<3;j++)box(0xc98c51,x,.15+j*.105,z-1.13-.21*j,1.6,.16,.27)
+}
+for(let i=0;i<260;i++){
+ let x=rnd()*24-12,z=(i%2?5.6:-4.64)+rnd()*1.28-.64
+ ball(i%2?0xdfb471:0xffdb96,x,.071,z,.035+rnd()*.13,.01,.065)
+}
+
+
 // Batch static scenery by material and geometry.
 let batches=new Map()
 for(let a of staticGroup.children){let key=a.material.id+'/'+a.geometry.id;if(!batches.has(key))batches.set(key,[]);batches.get(key).push(a)}
 for(let batch of batches.values()){let m=new T.InstancedMesh(batch[0].geometry,batch[0].material,batch.length);batch.forEach((a,i)=>{a.updateMatrix();m.setMatrixAt(i,a.matrix)});scene.add(m)}
 scene.remove(staticGroup)
-function person(x,z,c,hero=false){
- let o=new T.Group();scene.add(o);o.position.set(x,.09,z)
- const skin=0xf6aa65
- let legs=[],arms=[]
- for(let d of [-1,1]){
- legs.push(box(0x392925,d*.17,.27,0,.26,.54,.32,o))
- arms.push(box(c,d*.39,.84,0,.22,.57,.35,o))
- ball(skin,d*.39,.53,0,.14,.15,.15,o)
+function person(x,z,c,hero=false,girl=false){
+ const o=new T.Group();scene.add(o);o.position.set(x,.09,z)
+ const bones=[]
+ function joint(parent,name,x,y,z){
+  const bone=new T.Bone();bone.name=name;bone.position.set(x,y,z);parent.add(bone);bones.push(bone);return bone
  }
- cone(c,0,.82,0,.43,.73,8,.75,o)
- box(0xffbe49,0,.68,.345,.69,.15,.08,o)
- ball(skin,0,1.53,0,.56,.56,.52,o)
- ball(dark,0,1.81,-.06,.61,.42,.55,o)
- for(let d of [-1,1]){ball(dark,d*.2,1.53,.455,.058,.088,.05,o);box(hero?0xd84a29:wood,d*.23,1.986,0,.68,.22,1.01,o).rotation.z=d*.26}
- box(0xffdc83,0,2,.49,.19,.19,.065,o).rotation.z=.78
- return {o,arms,legs}
+ const root=joint(o,'pelvis',0,.59,0),body=joint(root,'spine',0,.12,0),head=joint(body,'head',0,.69,0)
+ const skin=0xe2945a
+ const legs=[],arms=[],face=[]
+ for(let d of [-1,1]){
+  const hip=joint(root,'leg'+(d+1),d*.165,0,0),knee=joint(hip,'knee'+(d+1),0,-.27,0)
+  legs.push(hip);box(dark,0,-.145,0,.27,.32,.29,hip);box(0x50372c,0,-.12,0,.24,.28,.26,knee);box(0x37241e,0,-.245,.06,.28,.16,.4,knee)
+  const arm=joint(body,'arm'+(d+1),d*.37,.41,0),elbow=joint(arm,'elbow'+(d+1),0,-.29,0)
+  arms.push(arm);arm.rotation.z=d*.14;elbow.rotation.x=-.28
+  box(c,0,-.135,0,.21,.32,.31,arm);box(c,0,-.088,0,.21,.23,.28,elbow);ball(skin,0,-.23,0,.12,.145,.13,elbow)
+ }
+ cone(c,0,.12,0,.42,.74,9,.78,body)
+ cone(girl?0x793535:0x563828,0,-.13,0,.452,.28,10,.89,body)
+ for(let j=0;j<10;j++)box(0xffce77,.42*Math.sin(.628*j),-.13,.42*Math.cos(.628*j),.084,.085,.09,body).rotation.z=.78
+ ball(skin,0,.13,0,.54,.54,.51,head);ball(dark,0,.39,-.09,.565,.45,.55,head)
+ for(let d of [-1,1]){
+  ball(skin,d*.5,.12,0,.096,.135,.119,head)
+  face.push(ball(0x291c1b,d*.187,.125,.463,.046,.074,.04,head))
+  ball(0xfffbe5,d*.187-.01,.15,.5,.014,.016,.012,head)
+  ball(dark,d*.19,.25,.44,.087,.021,.034,head).rotation.z=d*.09
+  ball(0xe47655,d*.308,.031,.407,.074,.04,.024,head)
+  if(!girl)box(hero?0xb34425:0x603025,d*.205,.557,-.02,.644,.175,.92,head).rotation.z=d*.28
+  else ball(dark,d*.45,.23,-.066,.127,.31,.331,head)
+ }
+ let smile=meshArc(head)
+ function meshArc(parent){const m=new T.Mesh(new T.TorusGeometry(.092,.014,6,15,1.95),new T.MeshBasicMaterial({color:0x672e20}));m.rotation.z=-2.55;m.position.set(0,-.008,.487);parent.add(m);return m}
+ if(girl){ball(dark,0,.42,-.55,.34,.34,.36,head);for(let k=0;k<5;k++)ball(0xffdd70,.45+.095*Math.sin(k*1.257),.42+.095*Math.cos(k*1.257),.256,.077,.08,.077,head)}
+ else box(0xffca56,0,.54,.459,.135,.135,.049,head).rotation.z=.78
+ if(hero){box(0x733520,0,.17,-.36,.6,.59,.24,body);box(0xfbb954,0,.22,-.49,.51,.19,.04,body);box(0xffde98,0,.17,.35,.1,.83,.075,body).rotation.z=-.72}
+ let rig=new T.Skeleton(bones)
+ const mixer=new T.AnimationMixer(o)
+ const tracks=[]
+ for(let j=0;j<2;j++){
+  let d=j===0?1:-1
+  for(let [name,a] of [['leg',.58],['arm',-.49],['knee',.31]])tracks.push(new T.NumberKeyframeTrack(name+(2*j)+'.rotation[x]',[0,.18,.36,.54,.72],[0,1,0,-1,0].map(v=>a*(name==='knee'?Math.max(0,d*v):v*d))))
+ }
+ const walkClip=mixer.clipAction(new T.AnimationClip('langkah',.72,tracks))
+ walkClip.play()
+ function update(dt,t,move,talk){
+  walkClip.weight=move?1:0;mixer.update(dt)
+  head.rotation.y=.095*Math.sin(t*.002);head.rotation.z=talk?.12:.032*Math.sin(t*.003)
+  face.forEach(a=>a.scale.y=(t%3800<95?.01:.074))
+  if(talk)arms[1].rotation.z=.95+Math.sin(t*.008)*.25
+  else arms[1].rotation.z=.14
+  body.position.y=.12+.018*Math.sin(t*.003)
+  rig.update()
+ }
+ return {o,update}
 }
-let villagers=spots.map(([x,z],i)=>person(x,z-.72,[0x14846e,0xc05245,0x376191,0x993653,0x2b7661,0xbb572a][i]))
-let hero=person(-4,5.45,0xffbd21,true);hero.o.scale.setScalar(1.16)
+let villagers=spots.map(([x,z],i)=>person(x,z-.72,[0x14846e,0xc05245,0x376191,0x993653,0x2b7661,0xbb572a][i],false,i===1||i===3))
+const heroes=[person(-4,5.45,0xffbd21,true),person(-4,5.45,0x218877,true,true)]
+let hero=heroes[0];heroes.forEach(h=>h.o.scale.setScalar(1.16))
+
+
 let shadow=new T.Mesh(new T.CircleGeometry(.74,20),new T.MeshBasicMaterial({color:0x76402c,transparent:true,opacity:.26}));shadow.rotation.x=-Math.PI/2;scene.add(shadow)
 let ring=new T.Mesh(new T.RingGeometry(.73,.86,36),new T.MeshBasicMaterial({color:0xffffe3}));ring.rotation.x=-Math.PI/2;scene.add(ring)
 scene.add(new T.HemisphereLight(0xfff5de,0xffdbad,1.82))
 let sun=new T.DirectionalLight(0xffefd3,2.18);sun.position.set(-8,14,7);scene.add(sun)
 let keys=new Set(),route=[],destination=-1,near=-1,last=0,walk=0
 const pos=hero.o.position
+const chase=new T.PerspectiveCamera(46,1,.1,145)
+let orbit=0,radius=5.5,closeUp=true,drag=null,clockValue=tale.clock,filmAt=0,lastFilm=false
+let sky=new T.Mesh(new T.SphereGeometry(86,36,24),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color()},bottom:{value:new T.Color()}},
+ vertexShader:'varying vec3 d; void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec3 d;uniform vec3 top;uniform vec3 bottom;void main(){gl_FragColor=vec4(mix(bottom,top,smoothstep(-0.06,0.55,normalize(d).y)),1.);
+ #include <colorspace_fragment>
+ }`
+}));scene.add(sky)
+scene.fog=new T.Fog(0xffefd2,24,63)
+const moon=new T.Mesh(new T.SphereGeometry(3,24,18),new T.MeshBasicMaterial({color:0xffe4a1}));scene.add(moon);moon.position.set(19,13,-42)
+const colors=[[0x65b9dc,0xffedc7,0xffe6b0],[0x696bb1,0xffaa69,0xffb263],[0x111839,0x557299,0xc7d7ff]]
+let day=scene.children.find(a=>a.isHemisphereLight)
+function project(t,dt,w,h){
+ let film=!el('opening').hidden
+ if(film&&!lastFilm)filmAt=t
+ lastFilm=film
+ const alpha=1-Math.exp(-dt*3)
+ const now=colors[tale.clock]
+ sky.material.uniforms.top.value.lerp(new T.Color(now[0]),alpha)
+ sky.material.uniforms.bottom.value.lerp(new T.Color(now[1]),alpha)
+ sun.color.lerp(new T.Color(now[2]),alpha)
+ clockValue+=(tale.clock-clockValue)*alpha
+ sun.intensity=2.18-clockValue*.87;day.intensity=1.88-clockValue*.44
+ day.color.lerp(new T.Color([0xfff5de,0xffe0dd,0x94aafa][tale.clock]),alpha)
+ for(let c of [0xffad2d,0xffdd79,0xffc44a])if(mat.has(c)){mat.get(c).emissive.setHex(0xff8324);mat.get(c).emissiveIntensity=.22+clockValue*.9}
+ const viewCam=film||closeUp?chase:camera
+ if(viewCam===chase){
+  chase.aspect=w/h;chase.updateProjectionMatrix()
+  if(film){
+   let q=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(t-filmAt)/5200)
+   q=1-Math.pow(1-q,3)
+   const m=w<650,off=m?0:-1.5
+   chase.position.set(pos.x+off+2.4*(1-q),2.15+3*(1-q),pos.z+4.6+5*(1-q))
+   chase.lookAt(pos.x+off,m?.25:1.4,pos.z)
+   hero.o.rotation.y=-.15
+  }else{
+   let d=radius
+   // Shorten the camera boom near a building.
+   for(let a=.8;a<radius;a+=.24){
+    let px=pos.x+a*Math.sin(orbit),pz=pos.z+a*Math.cos(orbit)
+    if(spots.some(([x,z])=>Math.abs(px-x)<3&&Math.abs(pz-z+3.1)<2)){d=Math.max(1.45,a-.25);break}
+   }
+   chase.position.set(pos.x+d*Math.sin(orbit),3.0+d*.42,pos.z+d*Math.cos(orbit))
+   chase.lookAt(pos.x,1.15,pos.z)
+  }
+ }
+ scene.fog.near=viewCam===chase?19:66;scene.fog.far=viewCam===chase?58:115
+ el('village').classList.toggle('following',viewCam===chase)
+ renderer.render(scene,viewCam)
+}
+on('angle',()=>{closeUp=!closeUp;el('angle').textContent=closeUp?'Peta':'Ikuti';orbit=0})
+canvas.style.touchAction='none'
+canvas.onpointerdown=e=>{if(!closeUp||!el('opening').hidden)return;canvas.setPointerCapture(e.pointerId);drag=[e.clientX,orbit]}
+canvas.onpointermove=e=>{if(drag)orbit=drag[1]-(e.clientX-drag[0])*.01}
+canvas.onlostpointercapture=()=>drag=null
+canvas.onwheel=e=>{if(closeUp&&el('opening').hidden){e.preventDefault();radius=T.MathUtils.clamp(radius+e.deltaY*.006,3,9)}}
+on('nearer',()=>radius=Math.max(3,radius-1))
+on('farther',()=>radius=Math.min(9,radius+1))
+on('north',()=>orbit=0)
+
+
 let labels=spots.map(([x,z],i)=>{let b=el('spot'+i),point=new T.Vector3(x,3.86,z-3.35).project(camera);b.style.left=(point.x+1)*50+'%';b.style.top=(1-point.y)*50+'%';b.onclick=()=>go(i);return b})
 function go(i){
  destination=i;let [x,z]=spots[i],lane=pos.z<0?-4.8:5.45
@@ -555,7 +778,7 @@ function go(i){
 function reset(){keys.clear();route=[];destination=-1}
 window.addEventListener('blur',reset)
 window.addEventListener('keydown',e=>{
- if(!inTown||dlg.open||e.ctrlKey||e.metaKey||e.altKey)return
+ if(!inTown||dlg.open||!el('opening').hidden||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.code==='KeyE'&&near>=0&&!e.repeat){reset();speakTo(near)}
  if(/^(Key[WASD]|Arrow(Up|Left|Right|Down))$/.test(e.code)){e.preventDefault();route=[];destination=-1;keys.add(e.code)}
 })
@@ -569,26 +792,31 @@ function drawWorld(t){
  let dt=Math.min(.05,(t-last)/1000);last=t
  let w=canvas.clientWidth,h=canvas.clientHeight
  if(canvas.width!==w||canvas.height!==h)renderer.setSize(w,h,false)
- if(dlg.open)reset()
+ if(dlg.open||!el('opening').hidden)reset()
  let dx=+(keys.has('KeyD')||keys.has('ArrowRight'))- +(keys.has('KeyA')||keys.has('ArrowLeft'))
  let dz=+(keys.has('KeyS')||keys.has('ArrowDown'))- +(keys.has('KeyW')||keys.has('ArrowUp'))
+ if(closeUp&&!route.length){let a=dx;dx=a*Math.cos(orbit)+dz*Math.sin(orbit);dz=dz*Math.cos(orbit)-a*Math.sin(orbit)}
  if(route.length){dx=route[0][0]-pos.x;dz=route[0][1]-pos.z;if(Math.hypot(dx,dz)<.18){route.shift();dx=dz=0;if(!route.length&&destination>=0){let i=destination;reset();speakTo(i)}}}
  let len=Math.hypot(dx,dz)
  if(len){
- let speed=dt*(route.length?10:6)
+ let speed=dt*(route.length?10:6);if(route.length)speed=Math.min(speed,len)
  dx*=speed/len;dz*=speed/len
  if(!route.length){if(!hit(pos.x+dx,pos.z))pos.x+=dx;if(!hit(pos.x,pos.z+dz))pos.z+=dz}
  else{pos.x+=dx;pos.z+=dz}
- hero.o.rotation.y=Math.atan2(dx,dz);walk+=dt*13
+ let yaw=Math.atan2(dx,dz);hero.o.rotation.y+=Math.atan2(Math.sin(yaw-hero.o.rotation.y),Math.cos(yaw-hero.o.rotation.y))*(1-Math.exp(-dt*14));walk+=dt*13
  }
- hero.legs.forEach((a,j)=>{a.rotation.x=len?.62*Math.sin(walk+j*Math.PI):0;hero.arms[j].rotation.x=-a.rotation.x*.65})
- hero.o.position.y=.12+(len?Math.abs(Math.cos(walk))*.08:Math.sin(t*.003)*.022)
+ heroes.forEach((h,i)=>{
+   h.o.visible=i===Number(tale.avatar==='Raras')
+   if(i)h.o.rotation.y=hero.o.rotation.y
+   h.o.position.set(pos.x,.12+(len?Math.abs(Math.cos(walk))*.08:Math.sin(t*.003)*.022),pos.z)
+   if(h.o.visible)h.update(dt,t,len,false)
+ })
  ring.position.set(pos.x,.1,pos.z);shadow.position.set(pos.x,.085,pos.z)
- villagers.forEach(({o},j)=>o.rotation.y=.17*Math.sin(t*.0015+j))
+ villagers.forEach((v,j)=>{v.o.rotation.y=.17*Math.sin(t*.0015+j);v.update(dt,t+j*500,false,j===near)})
  near=spots.findIndex(([x,z])=>Math.hypot(pos.x-x,pos.z-z+.72)<2.55)
  el('talk').hidden=near<0||!!route.length
  if(near>=0)el('talk').textContent='E · Sapa '+visits[near].who
- renderer.render(scene,camera)
+ project(t,dt,w,h)
 }
 requestAnimationFrame(drawWorld)
 return {go,reset,pos}
@@ -597,6 +825,3 @@ return {go,reset,pos}
 await document.fonts.load('300px jawa','ꦲꦏꦶꦧꦏ꧀ꦠꦶ');buildBank();choose(idx);ready=true;initTown()
 const startedAt=performance.now();function tick(now){state.tick=Math.floor((now-startedAt)*L.meta.tickRate/1000);requestAnimationFrame(tick)}requestAnimationFrame(tick);window.__omGame={start:()=>ready,getState:()=>({...state,phase:ready?state.phase:'loading',players:{aku:{x:world?.pos.x||0,z:world?.pos.z||0,connected:true}},idx,xp:L.xp(state),level:L.level(state),inTown,mission,stepIndex,awards:journey.badges.length,stage,stepMode}),getStats:()=>({score:state.score,strokes:paths.length}),sendAction:a=>{if(a.type==='choose'&&items[a.index])choose(a.index)}}
 import('./mentor.js').catch(console.warn)
-
-
-

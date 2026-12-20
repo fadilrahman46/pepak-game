@@ -29,7 +29,7 @@ const files=[
 const dest=process.argv[2]||'_site'
 for(const f of files){
   assert(statSync(f).size>0,f)
-  if(f.endsWith('.js'))execFileSync(process.execPath,['--check',f])
+  if(f.endsWith('.js'))execFileSync(process.execPath,['--input-type=module','--check'],{input:readFileSync(f)})
   if(f.endsWith('.wasm'))assert(WebAssembly.validate(readFileSync(f)),f)
   if(f.endsWith('.task'))assert(statSync(f).size>1000000)
   mkdirSync(dirname(join(dest,f)),{recursive:true})
