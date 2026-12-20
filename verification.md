@@ -1,0 +1,6 @@
+# Verifikasi Bab III fase 2
+63 target termasuk dua bentuk panjing yang juga menjadi pasangan. Pengujian sintetis mencakup target penuh, pengecilan 76 persen dengan pergeseran dan distorsi, garis tengah animasi, pemotongan bagian kanan 29 persen dari lebar serta semua kombinasi bentuk berbeda. Semua kasus sesuai hasil yang diharapkan pada Chrome uji. Bukan tolok ukur akurasi tulisan siswa. Profil lama dimigrasi berdasarkan bentuk. Uji pengguna, tinjauan guru dan variasi pencahayaan kamera masih diperlukan.
+# Fase 3
+63 latihan dan 254 langkah sintetis. Uji Chrome terisolasi mencakup migrasi 9 latihan lama, kenaikan dari 90 ke 100 XP, pemulihan langkah keliru, sesi adaptif, penghargaan 3 bintang, pengulangan tanpa tambahan XP, dan penyimpanan setelah reload. Belum ada validasi tulisan siswa atau webcam fisik. Urutan goresan merupakan panduan visual berdasarkan font.
+# Fase 4 — Desa Aksara
+Peta ortografis Three.js, 5 pos, tantangan harian berdasarkan waktu lokal dan pendhapa. Uji simulasi Chrome termasuk tombol WASD, aktivasi suara, dialog, 17 tahap aksara dan 1 kalimat dari pola referensi, 7 lencana dan penyimpanan ulang. Latar dan efek menggunakan sintesis Web Audio. Dialog cadangan dibuat dengan eSpeak NG, suara Indonesia untuk pendekatan fonetik Jawa. Belum diuji oleh guru atau pemain dengan kamera fisik.

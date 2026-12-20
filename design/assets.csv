@@ -1,0 +1,5 @@
+asset,priority,reuse_count,source
+Mas Bayu,P0-focal,14,procedural Three.js portrait
+Desa,P1-instanced,14,original SVG
+Javanese font,P0-focal,14,Noto Sans Javanese OFL
+Hand tracking,P0-focal,14,MediaPipe Hand Landmarker

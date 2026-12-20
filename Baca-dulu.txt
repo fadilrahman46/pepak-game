@@ -1,0 +1,22 @@
+PEPAK — Panggung Desa / Bab III
+Ekstrak seluruh ZIP. Dengan Node.js terpasang, jalankan Mainkan.cmd atau node server.cjs lalu buka http://127.0.0.1:47931/ di browser. Hentikan server dengan Ctrl+C pada terminal server. Jika port sudah dipakai PEPAK, gunakan sesi yang sudah berjalan. Progres tersimpan di browser pada alamat ini.
+Klik Webcam untuk deteksi tangan. Jangan memuat index.html langsung. Latihan pengucapan bersifat mandiri dan suara contoh sintetis hanya muncul jika perangkat memiliki suara Jawa lokal. Materi perlu telaah guru. Fase 2. Nilai membandingkan bentuk setelah normalisasi ukuran dan posisi. Pilih Contoh untuk animasi garis tengah dari font. Urutan gerak ilustratif dan belum divalidasi guru. Terdapat 63 latihan termasuk panjing la dan wa yang juga ditampilkan pada kelompok pasangan.
+Dependensi lokal
+Three.js r170 (MIT) dan font DM Sans, Noto Sans Javanese, Fraunces (OFL), lihat berkas lisensi.
+MediaPipe Tasks Vision 0.10.22-rc.20250304 (Apache 2.0)
+https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js
+Model Hand Landmarker float16 v1 dari Google
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+
+
+FASE 3 — Progres dan latihan adaptif
+Gunakan browser dan alamat yang sama untuk migrasi progres lokal. Data dari versi 2 yang sudah selesai mendapatkan satu bintang per latihan. Buka Lv. untuk rincian.
+Satu bintang baru memberi 10 XP. Setiap 100 XP naik satu level hingga level 19. Nilai terbaik bertahan. Mode Bertahap memberi satu bintang. Pada tulisan utuh, 74% memberi satu bintang, 85% dua bintang dan 90% tanpa pola sejak awal tiga bintang. Konfirmasi Sudah membaca untuk menyimpan hasil.
+Dalam mode Bertahap ikuti garis dari titik jingga ke titik putih, lalu tekan Cek langkah. Jika gagal, ulangi bagian itu saja. Tombol Hapus mengulang seluruh bentuk.
+Sesi adaptif menawarkan maksimal tiga latihan. Kesalahan diprioritaskan dengan mempertimbangkan frekuensi, bintang dan jarak antarpercobaan. Selesaikan dua kali berturut-turut untuk mengeluarkan latihan dari antrean. Jika antrean kosong, ulangi latihan yang belum mencapai tiga bintang.
+
+FASE 4 — Desa Aksara
+Pilih nama pos untuk berjalan ke sana atau gunakan WASD / panah dan tekan E di dekat mentor. Kunjungi Carakan, Pasangan, Sandhangan, Swara dan Tembung. Tiap pos berisi dua latihan. Tekan Sudah membaca agar hasil tersimpan. Tombol Desa kembali ke peta. Progres bagian yang sudah dibaca tersimpan di browser pada alamat yang sama.
+Setelah lima lencana, buka Pendhapa. Tulis Na, Ra, Ma, Ca lalu tulis Nara maca beserta tanda akhir dalam satu bidang. Tombol Pola dapat membantu. Latihan harian berisi tiga soal dan berubah sesuai tanggal lokal. Satu hari dihitung satu kali. Lencana harian melengkapi tujuh koleksi.
+Latihan bebas tetap berisi 63 latihan Bab III. XP dan bintang sebelumnya tetap digunakan. Lencana desa diperoleh lewat misi.
+Audio dialog sintetis. Bila suara lokal Jawa tersedia, dialog mentor menggunakannya. Audio cadangan memakai eSpeak NG dengan pendekatan fonetik Indonesia, bukan contoh pelafalan baku. Musik dan efek dibuat secara sintetis dengan Web Audio, terinspirasi timbre gamelan. Aktifkan lewat tombol Musik.
